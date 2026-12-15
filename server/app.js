@@ -1,4 +1,6 @@
 import express from 'express';
+import session from 'express-session';
+import { randomBytes } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import { openDatabase } from './db.js';
 import { createUserModel } from './models/userModel.js';
@@ -9,6 +11,7 @@ import { createRoutes } from './routes.js';
 
 export const createApp = (databaseFile) => {
   const db = openDatabase(databaseFile);
+  const users = createUserModel(db);
   const app = express();
 
   app.use(express.static(fileURLToPath(new URL('../public', import.meta.url))));
@@ -17,14 +20,19 @@ export const createApp = (databaseFile) => {
     req.body ??= {};
     next();
   });
-  const users = createUserModel(db);
-  // Temporary driver until login is added.
-  const driver = users.findById(1)
-    ?? users.create({ username: 'Driver', passwordHash: '-', driverType: 'renter' });
+  // Sessions live in memory, so restarting the server logs everyone out.
+  app.use(
+    session({
+      secret: process.env.SESSION_SECRET ?? randomBytes(32).toString('hex'),
+      resave: false,
+      saveUninitialized: false,
+      cookie: { httpOnly: true, sameSite: 'lax', maxAge: 1000 * 60 * 60 * 12 },
+    }),
+  );
   app.use(
     '/api',
     createRoutes({
-      user: () => users.findById(driver.id),
+      users,
       auth: createAuthController(users),
       day: createDayController(createDayModel(db)),
     }),

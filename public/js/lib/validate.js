@@ -28,6 +28,14 @@ export const entryError = ({ type, category, amount } = {}) => {
   return amountError(amount);
 };
 
+export const registerError = ({ username, password, driverType } = {}) => {
+  if (!/^[A-Za-z0-9_]{3,20}$/.test(username ?? '')) return 'Username: 3-20 letters, numbers or _.';
+  if (typeof password !== 'string' || password.length < 8 || password.length > 72)
+    return 'Password must be 8 to 72 characters.';
+  if (!DRIVER_TYPES.includes(driverType)) return 'Choose renter or owner.';
+  return '';
+};
+
 export const settingsError = ({ driverType, boundary, goal } = {}) => {
   if (!DRIVER_TYPES.includes(driverType)) return 'Choose renter or owner.';
   return amountError(boundary, { allowZero: true }) || amountError(goal, { allowZero: true });
