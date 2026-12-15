@@ -1,12 +1,14 @@
 import express from 'express';
 import { fileURLToPath } from 'node:url';
+import { openDatabase } from './db.js';
 import { createUserModel } from './models/userModel.js';
 import { createDayModel } from './models/dayModel.js';
 import { createAuthController } from './controllers/authController.js';
 import { createDayController } from './controllers/dayController.js';
 import { createRoutes } from './routes.js';
 
-export const createApp = () => {
+export const createApp = (databaseFile) => {
+  const db = openDatabase(databaseFile);
   const app = express();
 
   app.use(express.static(fileURLToPath(new URL('../public', import.meta.url))));
@@ -15,13 +17,16 @@ export const createApp = () => {
     req.body ??= {};
     next();
   });
-  const users = createUserModel();
+  const users = createUserModel(db);
+  // Temporary driver until login is added.
+  const driver = users.findById(1)
+    ?? users.create({ username: 'Driver', passwordHash: '-', driverType: 'renter' });
   app.use(
     '/api',
     createRoutes({
-      user: () => users.findById(1),
+      user: () => users.findById(driver.id),
       auth: createAuthController(users),
-      day: createDayController(createDayModel()),
+      day: createDayController(createDayModel(db)),
     }),
   );
   app.use((err, req, res, next) => {
