@@ -4,7 +4,6 @@ import { historyView } from '../views/historyView.js';
 import { summaryView } from '../views/summaryView.js';
 import { settingsView } from '../views/settingsView.js';
 import { weekRange, monthRange } from '../lib/date.js';
-import { settingsError } from '../lib/validate.js';
 import { render, notify } from './ui.js';
 
 export const createPageController = ({ getUser, setUser, run, openDay }) => {
@@ -31,8 +30,6 @@ export const createPageController = ({ getUser, setUser, run, openDay }) => {
     render(settingsView({
       user: getUser(),
       onSave: (input) => {
-        const error = settingsError(input);
-        if (error) return notify(error);
         run(async () => {
           setUser(await api.saveSettings(input));
           await settings();

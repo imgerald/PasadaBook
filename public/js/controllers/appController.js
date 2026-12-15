@@ -40,9 +40,6 @@ export const startApp = async () => {
     await routes[name]();
   };
 
-  window.addEventListener('hashchange', () => {
-    notify('');
-    route().catch((error) => notify(error.message));
-  });
+  window.addEventListener('hashchange', () => route());
   await route();
 };
