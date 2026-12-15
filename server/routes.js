@@ -1,14 +1,16 @@
 import { Router } from 'express';
 
-export const createRoutes = ({ day }) => {
+export const createRoutes = ({ day, auth, user }) => {
   const router = Router();
 
   // Temporary: one driver until login is added.
   router.use((req, res, next) => {
-    req.user = { id: 1, driverType: 'renter', boundary: 0 };
+    req.user = user();
     next();
   });
 
+  router.get('/me', auth.me);
+  router.put('/settings', auth.updateSettings);
   router.get('/summary', day.summary);
   router.get('/days', day.list);
   router.post('/days', day.create);

@@ -1,6 +1,8 @@
 import express from 'express';
 import { fileURLToPath } from 'node:url';
+import { createUserModel } from './models/userModel.js';
 import { createDayModel } from './models/dayModel.js';
+import { createAuthController } from './controllers/authController.js';
 import { createDayController } from './controllers/dayController.js';
 import { createRoutes } from './routes.js';
 
@@ -13,7 +15,15 @@ export const createApp = () => {
     req.body ??= {};
     next();
   });
-  app.use('/api', createRoutes({ day: createDayController(createDayModel()) }));
+  const users = createUserModel();
+  app.use(
+    '/api',
+    createRoutes({
+      user: () => users.findById(1),
+      auth: createAuthController(users),
+      day: createDayController(createDayModel()),
+    }),
+  );
   app.use((err, req, res, next) => {
     const status = err.status ?? 500;
     if (status === 500) console.error(err);
