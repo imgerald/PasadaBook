@@ -1,0 +1,27 @@
+// Each function returns an error message, or '' when the value is valid.
+import { isRealDate, toISODate } from './date.js';
+
+export const CATEGORIES = ['fuel', 'food', 'repair', 'other'];
+const MAX_AMOUNT = 100000;
+
+export const amountError = (value, { allowZero = false } = {}) => {
+  if (value === '' || value === null || value === undefined) return 'Enter an amount.';
+  const n = Number(value);
+  if (!Number.isFinite(n)) return 'Amount must be a number.';
+  if (n < 0 || (!allowZero && n === 0)) return 'Amount must be more than zero.';
+  if (n > MAX_AMOUNT) return 'Amount is too large.';
+  if (Math.abs(n * 100 - Math.round(n * 100)) > 1e-6) return 'Use at most 2 decimal places.';
+  return '';
+};
+
+export const dateError = (value, today = toISODate()) => {
+  if (!isRealDate(value)) return 'Choose a valid date.';
+  if (value > today) return 'Date cannot be in the future.';
+  return '';
+};
+
+export const entryError = ({ type, category, amount } = {}) => {
+  if (type !== 'fare' && type !== 'expense') return 'Unknown entry type.';
+  if (type === 'expense' && !CATEGORIES.includes(category)) return 'Choose an expense type.';
+  return amountError(amount);
+};
