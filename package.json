@@ -1,0 +1,9 @@
+{
+  "name": "pasadabook",
+  "version": "1.0.0",
+  "description": "Daily earnings logbook for tricycle drivers",
+  "type": "module",
+  "scripts": {
+    "test": "node --test"
+  }
+}
