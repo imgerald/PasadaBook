@@ -14,6 +14,11 @@ export const createApp = () => {
     next();
   });
   app.use('/api', createRoutes({ day: createDayController(createDayModel()) }));
+  app.use((err, req, res, next) => {
+    const status = err.status ?? 500;
+    if (status === 500) console.error(err);
+    res.status(status).json({ error: status === 500 ? 'Something went wrong.' : 'Invalid request.' });
+  });
 
   return app;
 };

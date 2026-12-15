@@ -1,5 +1,6 @@
 import { amountError, dateError, entryError } from '../../public/js/lib/validate.js';
 import { isRealDate, toISODate } from '../../public/js/lib/date.js';
+import { summarize } from '../../public/js/lib/calc.js';
 
 export const createDayController = (days) => {
   const bad = (res, error, status = 400) => res.status(status).json({ error });
@@ -58,6 +59,11 @@ export const createDayController = (days) => {
       if (!days.removeEntry(req.day.id, Number(req.params.entryId)))
         return bad(res, 'Entry not found.', 404);
       res.json(days.find(req.user.id, req.day.id));
+    },
+    summary(req, res) {
+      const dates = range(req.query);
+      if (!dates) return bad(res, 'Invalid date range.');
+      res.json(summarize(days.list(req.user.id, ...dates)));
     },
   };
 };
