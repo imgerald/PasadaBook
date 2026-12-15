@@ -7,7 +7,14 @@ const blank = () => ({
   days: [],
   nextId: 1,
 });
-const read = () => JSON.parse(localStorage.getItem(KEY)) ?? blank();
+// Start fresh if the saved text is damaged.
+const read = () => {
+  try {
+    return JSON.parse(localStorage.getItem(KEY)) ?? blank();
+  } catch {
+    return blank();
+  }
+};
 const write = (data) => localStorage.setItem(KEY, JSON.stringify(data));
 
 // Makes a change, saves it, and returns what the change produced.

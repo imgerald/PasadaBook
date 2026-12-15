@@ -1,7 +1,9 @@
 // Each function returns an error message, or '' when the value is valid.
+// The browser uses them for quick feedback; the server uses them to enforce the rules.
 import { isRealDate, toISODate } from './date.js';
 
 export const CATEGORIES = ['fuel', 'food', 'repair', 'other'];
+export const DRIVER_TYPES = ['renter', 'owner'];
 const MAX_AMOUNT = 100000;
 
 export const amountError = (value, { allowZero = false } = {}) => {
@@ -24,4 +26,9 @@ export const entryError = ({ type, category, amount } = {}) => {
   if (type !== 'fare' && type !== 'expense') return 'Unknown entry type.';
   if (type === 'expense' && !CATEGORIES.includes(category)) return 'Choose an expense type.';
   return amountError(amount);
+};
+
+export const settingsError = ({ driverType, boundary, goal } = {}) => {
+  if (!DRIVER_TYPES.includes(driverType)) return 'Choose renter or owner.';
+  return amountError(boundary, { allowZero: true }) || amountError(goal, { allowZero: true });
 };
