@@ -1,10 +1,11 @@
 import { sampleDays } from '../sample-data.js';
-import { computeNet } from '../lib/calc.js';
+import { computeNet, goalProgress } from '../lib/calc.js';
 import { entryError, CATEGORIES } from '../lib/validate.js';
 import { peso, longDate } from '../lib/format.js';
 
 const QUICK_FARES = [15, 20, 30, 50, 100, 150];
 const day = sampleDays[0];
+const DAILY_GOAL = 800;
 
 const addEntry = (view, entry) => {
   const message = document.querySelector('#message');
@@ -21,6 +22,8 @@ export const showToday = (view) => {
     <section class="card">
       <p class="muted">Take-home, ${longDate(day.date)}</p>
       <p class="total">${peso(computeNet(day))}</p>
+      <p class="muted">${goalProgress(computeNet(day), DAILY_GOAL)}% of ${peso(DAILY_GOAL)} goal</p>
+      <progress max="100" value="${goalProgress(computeNet(day), DAILY_GOAL)}"></progress>
     </section>
     <h2>Add fare</h2>
     <div class="grid">

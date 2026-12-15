@@ -1,12 +1,24 @@
 import { sampleDays } from '../sample-data.js';
+import { summarize } from '../lib/calc.js';
+import { weekRange } from '../lib/date.js';
+import { peso } from '../lib/format.js';
+
+const row = (label, value) => `<div class="row"><span>${label}</span><strong>${value}</strong></div>`;
 
 export const showSummary = (view) => {
-  const entries = sampleDays.flatMap((day) => day.entries);
+  // The week of the newest sample record.
+  const { from, to } = weekRange(sampleDays[0].date);
+  const week = summarize(sampleDays.filter((day) => day.date >= from && day.date <= to));
 
   view.innerHTML = `
-    <h2>Summary</h2>
+    <h2>Weekly summary</h2>
     <section class="card">
-      <div class="row"><span>Days worked</span><strong>${sampleDays.length}</strong></div>
-      <div class="row"><span>Entries recorded</span><strong>${entries.length}</strong></div>
+      <p class="total">${peso(week.net)}</p>
+      ${row('Days worked', week.daysWorked)}
+      ${row('Fares', peso(week.fares))}
+      ${row('Expenses', peso(week.expenses))}
+      ${row('Boundary', peso(week.boundary))}
+      ${row('Average per day', peso(week.averageNet))}
+      ${row('Fuel share of expenses', `${week.fuelShare}%`)}
     </section>`;
 };
