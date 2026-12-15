@@ -3,6 +3,9 @@
   "version": "1.0.0",
   "description": "Daily earnings logbook for tricycle drivers",
   "type": "module",
+  "engines": {
+    "node": ">=22.13"
+  },
   "scripts": {
     "start": "node server/index.js",
     "test": "node --test"
