@@ -1,4 +1,4 @@
-import { amountError, dateError } from '../../public/js/lib/validate.js';
+import { amountError, dateError, entryError } from '../../public/js/lib/validate.js';
 import { isRealDate, toISODate } from '../../public/js/lib/date.js';
 
 export const createDayController = (days) => {
@@ -45,6 +45,19 @@ export const createDayController = (days) => {
     remove(req, res) {
       days.remove(req.user.id, req.day.id);
       res.status(204).end();
+    },
+    addEntry(req, res) {
+      if (req.day.closed) return bad(res, 'This day is closed. Reopen it first.', 409);
+      const error = entryError(req.body);
+      if (error) return bad(res, error);
+      days.addEntry(req.day.id, { ...req.body, amount: Number(req.body.amount) });
+      res.status(201).json(days.find(req.user.id, req.day.id));
+    },
+    removeEntry(req, res) {
+      if (req.day.closed) return bad(res, 'This day is closed. Reopen it first.', 409);
+      if (!days.removeEntry(req.day.id, Number(req.params.entryId)))
+        return bad(res, 'Entry not found.', 404);
+      res.json(days.find(req.user.id, req.day.id));
     },
   };
 };

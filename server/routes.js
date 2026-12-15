@@ -14,5 +14,7 @@ export const createRoutes = ({ day }) => {
   router.get('/days/date/:date', day.byDate);
   router.patch('/days/:id', day.loadDay, day.update);
   router.delete('/days/:id', day.loadDay, day.remove);
+  router.post('/days/:id/entries', day.loadDay, day.addEntry);
+  router.delete('/days/:id/entries/:entryId', day.loadDay, day.removeEntry);
   return router;
 };

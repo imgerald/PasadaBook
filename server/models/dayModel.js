@@ -20,5 +20,16 @@ export const createDayModel = () => {
     remove(userId, id) {
       days = days.filter((d) => !(d.userId === userId && d.id === id));
     },
+    addEntry(dayId, { type, category, amount }) {
+      days.find((d) => d.id === dayId).entries.push({
+        id: nextId++, type, category: type === 'expense' ? category : null, amount,
+      });
+    },
+    removeEntry(dayId, entryId) {
+      const day = days.find((d) => d.id === dayId);
+      const before = day.entries.length;
+      day.entries = day.entries.filter((e) => e.id !== entryId);
+      return day.entries.length < before;
+    },
   };
 };
