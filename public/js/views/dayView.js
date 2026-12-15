@@ -58,6 +58,7 @@ const entryForms = ({ onFare, onExpense }) => [
 
 const entryList = (day, onRemove) =>
   el('section', { className: 'card' },
+    day.entries.length === 0 && el('p', { className: 'muted' }, 'Nothing added yet.'),
     [...day.entries].reverse().map((entry) =>
       el('div', { className: 'row' },
         el('span', {}, entry.type === 'fare' ? 'Fare' : capital(entry.category)),

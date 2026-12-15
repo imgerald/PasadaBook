@@ -8,6 +8,7 @@ export const historyView = ({ days, range, onFilter, onOpen }) => [
     field('From', el('input', { name: 'from', type: 'date', value: range.from ?? '' })),
     field('To', el('input', { name: 'to', type: 'date', value: range.to ?? '' })),
     el('button', {}, 'Filter')),
+  days.length === 0 && el('p', { className: 'muted' }, 'No records found.'),
   days.map((day) =>
     el('div', { className: 'card row' },
       el('span', {}, longDate(day.date)),
