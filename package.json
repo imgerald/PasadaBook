@@ -4,6 +4,10 @@
   "description": "Daily earnings logbook for tricycle drivers",
   "type": "module",
   "scripts": {
+    "start": "node server/index.js",
     "test": "node --test"
+  },
+  "dependencies": {
+    "express": "^4.21.0"
   }
 }
