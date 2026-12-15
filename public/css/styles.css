@@ -1,1 +1,49 @@
-/* Styles are added in the next commit. */
+:root {
+  --green: #0b6e4f;
+  --red: #b3261e;
+  --ink: #17211d;
+  --muted: #5d6b64;
+  --line: #d8e0db;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body {
+  margin: 0 auto;
+  max-width: 480px;
+  padding: 0 16px 90px;
+  font-family: system-ui, sans-serif;
+  color: var(--ink);
+  background: #f4f7f5;
+}
+header { display: flex; justify-content: space-between; align-items: center; }
+h1 { font-size: 1.4rem; color: var(--green); }
+h2 { font-size: 1.1rem; margin: 20px 0 8px; }
+input, select, button { font: inherit; min-height: 48px; border-radius: 10px; }
+input, select { width: 100%; padding: 8px 12px; border: 1px solid var(--line); background: #fff; }
+label { display: block; margin-top: 12px; color: var(--muted); }
+button { border: 0; padding: 8px 16px; background: var(--green); color: #fff; font-weight: 600; cursor: pointer; }
+button.secondary { background: #fff; color: var(--green); border: 2px solid var(--green); }
+button.danger { background: #fff; color: var(--red); border: 2px solid var(--red); }
+button.link { background: none; color: var(--green); padding: 0; }
+button:disabled { opacity: .5; cursor: default; }
+form > button, .wide { width: 100%; margin-top: 16px; }
+.card { background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 16px; margin-top: 12px; }
+.total { font-size: 2.4rem; font-weight: 700; color: var(--green); margin: 4px 0; }
+.negative { color: var(--red); }
+.muted { color: var(--muted); margin: 4px 0; }
+.row { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 6px 0; }
+.grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.grid button { min-height: 64px; font-size: 1.2rem; }
+.inline { display: flex; gap: 8px; margin-top: 8px; }
+.inline > button { width: auto; margin-top: 0; white-space: nowrap; }
+progress { width: 100%; height: 14px; accent-color: var(--green); }
+#message { position: sticky; top: 8px; z-index: 1; padding: 12px; border-radius: 10px; background: #fdecea; color: var(--red); }
+#message.success { background: #e3f3ea; color: var(--green); }
+nav {
+  position: fixed; bottom: 0; left: 0; right: 0;
+  display: flex; justify-content: center;
+  background: #fff; border-top: 1px solid var(--line);
+}
+nav a { flex: 1; max-width: 120px; text-align: center; padding: 18px 0; color: var(--muted); text-decoration: none; }
+nav a[aria-current="page"] { color: var(--green); font-weight: 700; }
+:focus-visible { outline: 3px solid #f2a900; outline-offset: 2px; }
