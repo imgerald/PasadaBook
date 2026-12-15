@@ -1,14 +1,45 @@
-// Navigation.
+// Login state and navigation.
 import { api } from '../models/api.js';
+import { authView } from '../views/authView.js';
+import { registerError } from '../lib/validate.js';
 import { createDayController } from './dayController.js';
 import { createPageController } from './pageController.js';
-import { notify } from './ui.js';
+import { render, notify } from './ui.js';
 
-export const startApp = async () => {
-  let user = await api.me();
+const nav = document.querySelector('#nav');
+const logout = document.querySelector('#logout');
+
+export const startApp = () => {
+  let user = null;
   let busy = false;
   const getUser = () => user;
-  const setUser = (value) => { user = value; };
+
+  const setUser = (value) => {
+    user = value;
+    nav.hidden = !user;
+    logout.hidden = !user;
+  };
+
+  const showAuth = (mode = 'login') => {
+    setUser(null);
+    const enter = (action) =>
+      run(async () => {
+        setUser(await action());
+        if (location.hash === '#today') await route();
+        else location.hash = 'today';
+      });
+
+    render(authView({
+      mode,
+      onSwitch: () => { notify(''); showAuth(mode === 'login' ? 'register' : 'login'); },
+      onLogin: (input) => enter(() => api.login(input)),
+      onRegister: (input) => {
+        const error = registerError(input);
+        if (error) return notify(error);
+        enter(() => api.register(input));
+      },
+    }));
+  };
 
   // Runs one action at a time (blocks double taps) and shows any error.
   const run = async (action) => {
@@ -18,6 +49,7 @@ export const startApp = async () => {
       notify('');
       await action();
     } catch (error) {
+      if (error.status === 401 && user) showAuth();
       notify(error.message);
     } finally {
       busy = false;
@@ -35,11 +67,29 @@ export const startApp = async () => {
 
   const route = async () => {
     const name = location.hash.slice(1) in routes ? location.hash.slice(1) : 'today';
-    document.querySelectorAll('#nav a').forEach((a) =>
+    nav.querySelectorAll('a').forEach((a) =>
       a.hash === `#${name}` ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
     await routes[name]();
   };
 
-  window.addEventListener('hashchange', () => route());
-  await route();
+  // Navigation must not be dropped while another action is still running.
+  window.addEventListener('hashchange', () => {
+    if (!user) return;
+    notify('');
+    setTimeout(() => route().catch((error) => notify(error.message)));
+  });
+
+  logout.addEventListener('click', () =>
+    run(async () => {
+      await api.logout();
+      days.select(null);
+      showAuth();
+    }));
+
+  api.me()
+    .then((me) => { setUser(me); return route(); })
+    .catch((error) => {
+      showAuth();
+      if (error.status !== 401) notify(error.message);
+    });
 };
