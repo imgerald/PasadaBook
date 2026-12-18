@@ -12,27 +12,73 @@
   <link rel="stylesheet" href="css/styles.css">
 </head>
 <body>
-  <header>
-    <h1>
-      <img class="brand-logo" src="images/pasadabook-logo.png" alt="PasadaBook">
-    </h1>
-    <div class="account-menu" id="account-menu" hidden>
-      <button id="account-toggle" class="account-toggle" type="button" aria-label="Open account menu" aria-expanded="false" aria-controls="account-menu-panel">
-        <svg viewBox="0 0 24 24" aria-hidden="true">
-          <circle cx="12" cy="8" r="3.5"></circle>
-          <path d="M4.5 20c.7-4 3.2-6 7.5-6s6.8 2 7.5 6"></path>
-        </svg>
-      </button>
-      <div id="account-menu-panel" class="account-menu-panel" hidden>
-        <div class="account-details">
-          <strong id="account-name">Account</strong>
-        </div>
-        <button id="logout" class="account-logout" type="button">Sign out</button>
+  <div class="app-layout">
+    <aside class="sidebar" id="sidebar" hidden>
+      <div class="sidebar-brand">
+        <img class="sidebar-logo" src="images/pasadabook-logo.png" alt="PasadaBook">
+        <span class="sidebar-brand-text">PasadaBook</span>
       </div>
+      <nav class="sidebar-nav" aria-label="Primary navigation">
+        <a href="#today">
+          <span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2"></rect><path d="M8 3v4M16 3v4M4 10h16"></path></svg></span>
+          <span>Today (Dashboard)</span>
+        </a>
+        <a href="#history">
+          <span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"></circle><path d="M12 7v5l3 2"></path></svg></span>
+          <span>History &amp; Logs</span>
+        </a>
+        <a href="#summary">
+          <span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19V5M4 19h16"></path><rect x="7" y="12" width="3" height="5" rx="1"></rect><rect x="12" y="8" width="3" height="9" rx="1"></rect><rect x="17" y="5" width="3" height="12" rx="1"></rect></svg></span>
+          <span>Summary &amp; Reports</span>
+        </a>
+        <a href="#settings">
+          <span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 3v7m0 4v7m8-18v4m0 4v10m8-18v10m0 4v4"></path><circle cx="4" cy="12" r="2"></circle><circle cx="12" cy="9" r="2"></circle><circle cx="20" cy="15" r="2"></circle></svg></span>
+          <span>Settings</span>
+        </a>
+      </nav>
+      <div class="sidebar-profile">
+        <div class="sidebar-avatar" aria-hidden="true">
+          <svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.5"></circle><path d="M4.5 20c.7-4 3.2-6 7.5-6s6.8 2 7.5 6"></path></svg>
+        </div>
+        <div class="sidebar-profile-info">
+          <strong id="sidebar-username">Operator</strong>
+          <span>Tricycle Operator • Active Shift</span>
+        </div>
+      </div>
+    </aside>
+    <div class="app-shell">
+      <header class="app-header">
+        <div class="header-left">
+          <button id="sidebar-toggle" class="sidebar-toggle" type="button" aria-label="Toggle navigation menu" aria-expanded="false" aria-controls="sidebar" hidden>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"></path></svg>
+          </button>
+          <h1 class="mobile-brand">
+            <img class="brand-logo" src="images/pasadabook-logo.png" alt="PasadaBook">
+          </h1>
+        </div>
+        <div class="header-right">
+          <span class="status-pill" id="header-status" hidden><span class="status-dot"></span>On Duty</span>
+          <div class="account-menu" id="account-menu" hidden>
+            <button id="account-toggle" class="account-toggle" type="button" aria-label="Open account menu" aria-expanded="false" aria-controls="account-menu-panel">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <circle cx="12" cy="8" r="3.5"></circle>
+                <path d="M4.5 20c.7-4 3.2-6 7.5-6s6.8 2 7.5 6"></path>
+              </svg>
+            </button>
+            <div id="account-menu-panel" class="account-menu-panel" hidden>
+              <div class="account-details">
+                <strong id="account-name">Account</strong>
+              </div>
+              <button id="logout" class="account-logout" type="button">Sign out</button>
+            </div>
+          </div>
+        </div>
+      </header>
+      <p id="message" role="status" aria-live="polite" hidden></p>
+      <main id="view"></main>
     </div>
-  </header>
-  <p id="message" role="status" aria-live="polite" hidden></p>
-  <main id="view"></main>
+  </div>
+  <div id="sidebar-backdrop" class="sidebar-backdrop" hidden></div>
   <div id="toast" role="status" aria-live="polite" aria-atomic="true" hidden></div>
   <nav id="nav" hidden>
     <div class="nav-items">

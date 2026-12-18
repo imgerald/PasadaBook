@@ -2,11 +2,17 @@
 import { api } from '../models/api.js';
 import { authView } from '../views/authView.js';
 import { registerError } from '../lib/validate.js';
+import { formatName } from '../lib/format.js';
 import { createDayController } from './dayController.js';
 import { createPageController } from './pageController.js';
 import { render, notify } from './ui.js';
 
 const nav = document.querySelector('#nav');
+const sidebar = document.querySelector('#sidebar');
+const sidebarToggle = document.querySelector('#sidebar-toggle');
+const sidebarBackdrop = document.querySelector('#sidebar-backdrop');
+const sidebarUsername = document.querySelector('#sidebar-username');
+const headerStatus = document.querySelector('#header-status');
 const accountMenu = document.querySelector('#account-menu');
 const accountToggle = document.querySelector('#account-toggle');
 const accountPanel = document.querySelector('#account-menu-panel');
@@ -18,14 +24,36 @@ export const startApp = () => {
   let busy = false;
   const getUser = () => user;
 
+  const closeSidebar = () => {
+    sidebar?.classList.remove('open');
+    if (sidebarBackdrop) sidebarBackdrop.hidden = true;
+    sidebarToggle?.setAttribute('aria-expanded', 'false');
+  };
+
   const setUser = (value) => {
     user = value;
+    document.body.dataset.authed = user ? 'true' : 'false';
     nav.hidden = !user;
+    if (sidebar) sidebar.hidden = !user;
+    if (sidebarToggle) sidebarToggle.hidden = !user;
+    if (headerStatus) headerStatus.hidden = !user;
     accountMenu.hidden = !user;
     accountPanel.hidden = true;
     accountToggle.setAttribute('aria-expanded', 'false');
-    accountName.textContent = user?.username ?? 'Account';
+    accountName.textContent = user ? formatName(user.username) : 'Account';
+    if (sidebarUsername) sidebarUsername.textContent = user ? formatName(user.username) : 'Operator';
+    if (!user) closeSidebar();
   };
+
+  sidebarToggle?.addEventListener('click', () => {
+    const open = !sidebar?.classList.contains('open');
+    sidebar?.classList.toggle('open', open);
+    if (sidebarBackdrop) sidebarBackdrop.hidden = !open;
+    sidebarToggle.setAttribute('aria-expanded', String(open));
+  });
+
+  sidebarBackdrop?.addEventListener('click', closeSidebar);
+  sidebar?.querySelectorAll('a').forEach((a) => a.addEventListener('click', closeSidebar));
 
   accountToggle.addEventListener('click', () => {
     const open = accountPanel.hidden;
@@ -62,9 +90,10 @@ export const startApp = () => {
       onSwitch: () => { notify(''); showAuth(mode === 'login' ? 'register' : 'login'); },
       onLogin: (input) => enter(() => api.login(input)),
       onRegister: (input) => {
-        const error = registerError(input);
+        const normalized = { ...input, username: formatName(input.username) };
+        const error = registerError(normalized);
         if (error) return notify(error);
-        enter(() => api.register(input));
+        enter(() => api.register(normalized));
       },
     }));
   };
@@ -101,8 +130,9 @@ export const startApp = () => {
 
   const route = async () => {
     const name = location.hash.slice(1) in routes ? location.hash.slice(1) : 'today';
-    nav.querySelectorAll('a').forEach((a) =>
-      a.hash === `#${name}` ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
+    const targetHash = `#${name === 'entries' ? 'today' : name}`;
+    document.querySelectorAll('#nav a, .sidebar-nav a').forEach((a) =>
+      a.hash === targetHash ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
     await routes[name]();
   };
 

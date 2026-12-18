@@ -5,3 +5,7 @@ const dateFormat = new Intl.DateTimeFormat('en-PH', {
 
 export const peso = (amount) => pesoFormat.format(amount);
 export const longDate = (isoDate) => dateFormat.format(new Date(`${isoDate}T00:00:00`));
+export const formatName = (name) => {
+  const text = String(name ?? '').trim();
+  return text ? text[0].toUpperCase() + text.slice(1) : '';
+};

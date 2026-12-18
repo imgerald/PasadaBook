@@ -5,6 +5,7 @@ import { summaryView } from '../views/summaryView.js';
 import { settingsView } from '../views/settingsView.js';
 import { weekRange, monthRange } from '../lib/date.js';
 import { settingsError } from '../lib/validate.js';
+import { formatName } from '../lib/format.js';
 import { render, notify } from './ui.js';
 
 export const createPageController = ({ getUser, setUser, run, openDay }) => {
@@ -20,6 +21,7 @@ export const createPageController = ({ getUser, setUser, run, openDay }) => {
     }
 
     historyPage = historyView({
+      user: getUser(),
       onOpen: openDay,
       onPreset: (value) => {
         if (value === 'custom') {
@@ -61,10 +63,11 @@ export const createPageController = ({ getUser, setUser, run, openDay }) => {
     settingsPage = settingsView({
       user: getUser(),
       onSave: (input) => {
-        const error = settingsError(input);
+        const normalized = { ...input, username: formatName(input.username) };
+        const error = settingsError(normalized);
         if (error) return notify(error);
         run(async () => {
-          const user = await api.saveSettings(input);
+          const user = await api.saveSettings(normalized);
           setUser(user);
           settingsPage.updateUser(user);
           notify('Settings saved.', 'success');
