@@ -34,9 +34,13 @@ export const createAuthController = (users) => {
     updateSettings(req, res) {
       const error = settingsError(req.body);
       if (error) return res.status(400).json({ error });
-      const { driverType, boundary, goal } = req.body;
+      const { username, driverType, boundary, goal } = req.body;
+      const existing = users.findCredentials(username);
+      if (existing && existing.id !== req.user.id)
+        return res.status(409).json({ error: 'That username is taken.' });
       res.json(
         users.updateSettings(req.user.id, {
+          username,
           driverType,
           boundary: driverType === 'owner' ? 0 : Number(boundary),
           goal: Number(goal),

@@ -10,6 +10,11 @@ export const settingsView = ({ user, onSave }) => {
   return [
     el('h2', {}, `Settings for ${user.username}`),
     el('form', { className: 'card', noValidate: true, onsubmit: onSubmit(onSave) },
+      field('Username',
+        el('input', {
+          name: 'username', type: 'text', value: user.username,
+          autocomplete: 'username', maxlength: 20,
+        })),
       field('How do you have your unit?', type),
       boundary,
       field('Daily take-home goal (0 for none)',

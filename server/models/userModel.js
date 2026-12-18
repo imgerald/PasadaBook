@@ -20,9 +20,9 @@ export const createUserModel = (db) => {
         .run(username, passwordHash, driverType);
       return findById(Number(lastInsertRowid));
     },
-    updateSettings(id, { driverType, boundary, goal }) {
-      db.prepare('UPDATE users SET driver_type = ?, boundary = ?, goal = ? WHERE id = ?').run(
-        driverType, Math.round(boundary * 100), Math.round(goal * 100), id,
+    updateSettings(id, { username, driverType, boundary, goal }) {
+      db.prepare('UPDATE users SET username = ?, driver_type = ?, boundary = ?, goal = ? WHERE id = ?').run(
+        username, driverType, Math.round(boundary * 100), Math.round(goal * 100), id,
       );
       return findById(id);
     },

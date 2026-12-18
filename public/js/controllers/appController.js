@@ -7,6 +7,10 @@ import { createPageController } from './pageController.js';
 import { render, notify } from './ui.js';
 
 const nav = document.querySelector('#nav');
+const accountMenu = document.querySelector('#account-menu');
+const accountToggle = document.querySelector('#account-toggle');
+const accountPanel = document.querySelector('#account-menu-panel');
+const accountName = document.querySelector('#account-name');
 const logout = document.querySelector('#logout');
 
 export const startApp = () => {
@@ -17,8 +21,32 @@ export const startApp = () => {
   const setUser = (value) => {
     user = value;
     nav.hidden = !user;
-    logout.hidden = !user;
+    accountMenu.hidden = !user;
+    accountPanel.hidden = true;
+    accountToggle.setAttribute('aria-expanded', 'false');
+    accountName.textContent = user?.username ?? 'Account';
   };
+
+  accountToggle.addEventListener('click', () => {
+    const open = accountPanel.hidden;
+    accountPanel.hidden = !open;
+    accountToggle.setAttribute('aria-expanded', String(open));
+  });
+
+  document.addEventListener('click', (event) => {
+    if (!accountMenu.contains(event.target)) {
+      accountPanel.hidden = true;
+      accountToggle.setAttribute('aria-expanded', 'false');
+    }
+  });
+
+  document.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape') {
+      accountPanel.hidden = true;
+      accountToggle.setAttribute('aria-expanded', 'false');
+      accountToggle.focus();
+    }
+  });
 
   const showAuth = (mode = 'login') => {
     setUser(null);
@@ -63,7 +91,13 @@ export const startApp = () => {
 
   const days = createDayController({ getUser, run });
   const pages = createPageController({ getUser, setUser, run, openDay });
-  const routes = { today: days.show, history: pages.history, summary: pages.summary, settings: pages.settings };
+  const routes = {
+    today: days.show,
+    entries: days.showEntries,
+    history: pages.history,
+    summary: pages.summary,
+    settings: pages.settings,
+  };
 
   const route = async () => {
     const name = location.hash.slice(1) in routes ? location.hash.slice(1) : 'today';

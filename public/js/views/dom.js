@@ -1,6 +1,19 @@
 // Builds elements without innerHTML, so user text can never run as code.
+const SVG_NAMESPACE = 'http://www.w3.org/2000/svg';
+const SVG_ELEMENTS = new Set(['svg', 'path', 'rect', 'circle', 'line', 'polyline', 'polygon', 'g', 'ellipse']);
+
 export const el = (tag, props = {}, ...children) => {
-  const node = Object.assign(document.createElement(tag), props);
+  const isSvg = SVG_ELEMENTS.has(tag);
+  const node = isSvg
+    ? document.createElementNS(SVG_NAMESPACE, tag)
+    : document.createElement(tag);
+  if (isSvg) {
+    Object.entries(props).forEach(([name, value]) => {
+      if (name.startsWith('on') && typeof value === 'function')
+        node.addEventListener(name.slice(2).toLowerCase(), value);
+      else node.setAttribute(name === 'className' ? 'class' : name, String(value));
+    });
+  } else Object.assign(node, props);
   node.append(...children.flat().filter((c) => c !== null && c !== false && c !== undefined));
   return node;
 };

@@ -46,4 +46,23 @@ test('register, record a day, and keep drivers separate', async (t) => {
   assert.equal((await juan('/me')).status, 401);
   assert.equal((await juan('/login', 'POST', { username: 'juan', password: 'wrong' })).status, 401);
   assert.equal((await juan('/login', 'POST', account)).status, 200);
+
+  const updatedSettings = {
+    username: 'juan_driver',
+    driverType: 'renter',
+    boundary: 200,
+    goal: 500,
+  };
+  const updated = await juan('/settings', 'PUT', updatedSettings);
+  assert.equal(updated.status, 200);
+  assert.equal(updated.data.username, 'juan_driver');
+  assert.equal((await juan('/me')).data.username, 'juan_driver');
+  assert.equal((await juan('/settings', 'PUT', {
+    ...updatedSettings,
+    username: 'Pedro',
+  })).status, 409);
+  assert.equal((await juan('/settings', 'PUT', {
+    ...updatedSettings,
+    username: 'x',
+  })).status, 400);
 });
