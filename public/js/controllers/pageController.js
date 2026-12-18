@@ -8,11 +8,24 @@ import { settingsError } from '../lib/validate.js';
 import { render, notify } from './ui.js';
 
 export const createPageController = ({ getUser, setUser, run, openDay }) => {
+  let historyPage;
+  let settingsPage;
+
   const history = async (range = weekRange(), preset = 'week') => {
     const days = await api.days(range);
-    render(historyView({
-      days, range, preset, onOpen: openDay,
+    const state = { days, range, preset };
+    if (historyPage?.form.isConnected) {
+      historyPage.update(state);
+      return;
+    }
+
+    historyPage = historyView({
+      onOpen: openDay,
       onPreset: (value) => {
+        if (value === 'custom') {
+          historyPage.setPreset(value);
+          return;
+        }
         const nextRange = value === 'week' ? weekRange() : value === 'month' ? monthRange() : range;
         run(() => history(nextRange, value));
       },
@@ -23,7 +36,9 @@ export const createPageController = ({ getUser, setUser, run, openDay }) => {
         const filled = Object.fromEntries(Object.entries(input).filter(([, v]) => v));
         run(() => history(filled, 'custom'));
       },
-    }));
+    });
+    historyPage.update(state);
+    render(historyPage.nodes);
   };
 
   const summary = async () => {
@@ -43,18 +58,20 @@ export const createPageController = ({ getUser, setUser, run, openDay }) => {
   };
 
   const settings = async () => {
-    render(settingsView({
+    settingsPage = settingsView({
       user: getUser(),
       onSave: (input) => {
         const error = settingsError(input);
         if (error) return notify(error);
         run(async () => {
-          setUser(await api.saveSettings(input));
-          await settings();
+          const user = await api.saveSettings(input);
+          setUser(user);
+          settingsPage.updateUser(user);
           notify('Settings saved.', 'success');
         });
       },
-    }));
+    });
+    render(settingsPage.nodes);
   };
 
   return { history: () => history(), summary, settings };
