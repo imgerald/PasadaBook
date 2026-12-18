@@ -7,7 +7,6 @@ export const authView = ({ mode, onLogin, onRegister, onSwitch }) => {
   const passwordInput = el('input', {
     name: 'password',
     type: 'password',
-    placeholder: '••••••••',
     autocomplete: isRegister ? 'new-password' : 'current-password',
   });
 
@@ -38,7 +37,6 @@ export const authView = ({ mode, onLogin, onRegister, onSwitch }) => {
       el('form', { className: 'auth-form', noValidate: true, onsubmit: onSubmit(isRegister ? onRegister : onLogin) },
         field('Username:', el('input', {
           name: 'username',
-          placeholder: 'Mark',
           autocomplete: 'username',
           oninput: (e) => {
             if (e.target.value) e.target.value = formatName(e.target.value);

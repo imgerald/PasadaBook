@@ -1188,6 +1188,14 @@ progress {
   font-weight: 700;
 }
 
+@media (max-width: 767px) {
+  .sidebar-toggle,
+  .sidebar,
+  .sidebar-backdrop {
+    display: none !important;
+  }
+}
+
 /* Tablet (768px - 1023px) */
 @media (min-width: 768px) {
   main#view {
